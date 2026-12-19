@@ -92,7 +92,7 @@ form.card .btn:hover{transform:none!important;box-shadow:0 12px 28px rgba(10,91,
 /* no mouse-move glow on cards */
 .card::after{display:none}
 /* scroll cinematic hero */
-.hero.cine{display:block;height:190vh;min-height:0;padding-top:0}
+.hero.cine{display:block;height:300vh;min-height:0;padding-top:0}
 .hero.cine>.wrap{position:sticky;top:0;height:100vh;padding-top:96px;padding-bottom:20px}
 .stage{position:relative}
 #tooth3d{display:none;width:100%;height:min(72vh,560px);filter:drop-shadow(0 30px 30px rgba(18,48,90,.22))}
