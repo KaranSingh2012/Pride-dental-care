@@ -88,3 +88,13 @@ form.card,form.card:hover{transform:none!important;transition:none!important;ani
 form.card::after{display:none!important}
 form.card *{transition:none!important;animation:none!important}
 form.card .btn:hover{transform:none!important;box-shadow:0 12px 28px rgba(10,91,196,.3)!important}
+
+/* no mouse-move glow on cards */
+.card::after{display:none}
+/* scroll cinematic hero */
+.hero.cine{display:block;height:190vh;min-height:0;padding-top:0}
+.hero.cine>.wrap{position:sticky;top:0;height:100vh;padding-top:96px;padding-bottom:20px}
+.stage{position:relative}
+#tooth3d{display:none;width:100%;height:min(72vh,560px);filter:drop-shadow(0 30px 30px rgba(18,48,90,.22))}
+.cap{position:absolute;bottom:0;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:30px;background:rgba(255,255,255,.88);border:1px solid var(--line);font-weight:700;font-size:15px;color:var(--grn);white-space:nowrap}
+@media(max-width:860px){.hero.cine>.wrap{align-content:center;gap:6px;padding-top:84px}.hero.cine h1{font-size:clamp(34px,9vw,52px)}.hero.cine p{font-size:16px;margin:10px 0 16px}#tooth3d{height:36vh}}
