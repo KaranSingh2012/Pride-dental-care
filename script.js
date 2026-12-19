@@ -8,14 +8,14 @@ e.preventDefault();cu.classList.remove('out');cu.classList.add('go');setTimeout(
 /* contact form -> WhatsApp */
 const cf=document.getElementById('cform');if(cf)cf.onsubmit=e=>{e.preventDefault();const d=new FormData(cf);
 const t=`Hello Pride Dental Care, I am ${d.get('name')} (${d.get('phone')}). Service: ${d.get('service')}. ${d.get('msg')}`;
-window.open('https://api.whatsapp.com/send?phone=919811030103&text='+encodeURIComponent(t),'_blank')};
+const u='https://api.whatsapp.com/send?phone=919811030103&text='+encodeURIComponent(t);if(!window.open(u,'_blank'))location.href=u};
 /* flying cards */
 const dirs=[['-160px','60px','30deg','-35deg'],['0px','160px','55deg','0deg'],['160px','60px','30deg','35deg']];
 $('.grid').forEach(g=>$('.fly',g).forEach((c,i)=>{const d=dirs[i%3];c.style.cssText+=`--x:${d[0]};--y:${d[1]};--a:${d[2]};--b:${d[3]};--d:${(i%4)*.09}s`}));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
 $('.fly').forEach(e=>io.observe(e));
 /* card tilt + glow */
-$('.card').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--ry',(x-.5)*14+'deg');c.style.setProperty('--rx',(.5-y)*14+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')};c.onmouseleave=()=>{c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}});
+$('.card:not(#cform)').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--ry',(x-.5)*14+'deg');c.style.setProperty('--rx',(.5-y)*14+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')};c.onmouseleave=()=>{c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}});
 /* hero tooth follows pointer */
 const st=document.querySelector('.stage');if(st&&!rm){const t=st.querySelector('.tooth');document.addEventListener('mousemove',e=>{t.style.setProperty('--ry',(e.clientX/innerWidth-.5)*40+'deg');t.style.setProperty('--rx',(.5-e.clientY/innerHeight)*30+'deg')})}
 /* counters */
