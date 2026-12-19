@@ -34,7 +34,7 @@ h2{font-size:clamp(36px,4.6vw,62px);font-weight:800;margin-bottom:18px}
 .fly.in{opacity:1;transform:none}
 .card{height:100%;padding:34px 30px;background:var(--card);border:1px solid var(--line);border-radius:26px;position:relative;overflow:hidden;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);transition:transform .2s,box-shadow .3s,border-color .3s;box-shadow:0 6px 24px rgba(18,48,90,.06)}
 .card:hover{box-shadow:0 30px 60px rgba(18,48,90,.17);border-color:var(--org)}
-.card::after{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(47,180,255,.22),transparent 70%);opacity:0;transition:.3s}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(47,180,255,.22),transparent 70%);opacity:0;transition:.3s}
 .card:hover::after{opacity:1}
 .ico{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:32px;background:var(--org-soft);margin-bottom:22px;transition:.4s}
 .card:hover .ico{transform:translateZ(40px) rotate(-8deg) scale(1.12);background:var(--grn-soft)}
@@ -82,3 +82,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--org);box
 .cinfo{display:grid;gap:20px}.cinfo .card{padding:26px 28px;display:flex;gap:18px;align-items:center}.cinfo .ico{margin:0;flex:none}.cinfo h3{font-size:22px}.cinfo p{font-size:17px}
 .soc{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}.soc a{padding:10px 20px;border-radius:30px;background:#fff;border:1px solid var(--line);text-decoration:none;font-weight:700;transition:.25s}.soc a:hover{background:var(--org);color:#fff;transform:translateY(-3px)}
 @media(max-width:860px){.dbig,.cwrap{grid-template-columns:1fr}.dbig:nth-of-type(even){direction:ltr}}
+
+/* contact form: no animation or hover effects */
+form.card,form.card:hover{transform:none!important;transition:none!important;animation:none!important;box-shadow:0 6px 24px rgba(18,48,90,.06)!important;border-color:var(--line)!important}
+form.card::after{display:none!important}
+form.card *{transition:none!important;animation:none!important}
+form.card .btn:hover{transform:none!important;box-shadow:0 12px 28px rgba(10,91,196,.3)!important}
