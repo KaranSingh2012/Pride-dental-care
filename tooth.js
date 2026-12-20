@@ -41,7 +41,8 @@ const U={tS:{value:tex(is)},tC:{value:tex(ic)},uClean:{value:0},uBreak:{value:1}
 const mat=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:T.DoubleSide,
  vertexShader:'attribute float aEdge;varying vec2 vUv;varying float vE;void main(){vUv=uv;vE=aEdge;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform sampler2D tS,tC;uniform float uClean,uBreak;varying vec2 vUv;varying float vE;void main(){vec4 c=mix(texture2D(tS,vUv),texture2D(tC,vUv),uClean);if(c.a<.02)discard;'+
-  'if(!gl_FrontFacing){gl_FragColor=vec4(.2,.12,.07,c.a);return;}c.rgb*=1.-.6*vE*uBreak;float l=dot(c.rgb,vec3(.299,.587,.114));c.rgb=mix(c.rgb*vec3(1.,.82,.6),vec3(.45,.8,1.)*(.4+.8*l),uClean);gl_FragColor=c;}'});
+ 'if(!gl_FrontFacing){gl_FragColor=vec4(.2,.12,.07,c.a);return;}c.rgb*=1.-.6*vE*uBreak;float l=dot(c.rgb,vec3(.299,.587,.114));c.rgb=mix(c.rgb*vec3(1.,.82,.6),vec3(.45,.8,1.)*(.4+.8*l),uClean);gl_FragColor=c;}'});
+
 const CH=[];
 for(let k=0;k<seeds.length;k++){const L=tr.filter(t=>t[0]===k);if(!L.length)continue;
  let cx=0,cy=0,n=0;L.forEach(t=>t[1].forEach(q=>{cx+=(vu(q)-.5)*Ww;cy+=(.5-vv(q))*Hh;n++}));cx/=n;cy/=n;
