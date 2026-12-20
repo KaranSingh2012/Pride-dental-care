@@ -43,7 +43,7 @@ const mat=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,sid
  'if(!gl_FrontFacing){gl_FragColor=vec4(.2,.12,.07,c.a);return;}'+
  'c.rgb*=1.-.6*vE*uBreak;'+
  'vec3 warmTooth=c.rgb*vec3(1.,.82,.6);'+
- 'vec3 cleanBlue=c.rgb*vec3(.94,.97,1.03);'+
+ 'vec3 cleanBlue=c.rgb*vec3(.72,.88,1.15);'+
  'c.rgb=mix(warmTooth,cleanBlue,uClean);'+
  'gl_FragColor=c;'});
 
