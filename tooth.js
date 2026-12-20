@@ -1,5 +1,6 @@
+
 /* Scroll cinematic using the real tooth photo: it starts cracked + decayed in pieces,
-   rebuilds on scroll, then decay and germs leave and it turns clean white. */
+   rebuilds on scroll, then decay and germs leave and it turns clean white/blue. */
 (function(){
 const T=window.THREE,D=window.TOOTH,cv=document.getElementById('tooth3d'),hero=document.querySelector('.hero.cine');
 if(!T||!D||!cv||!hero)return;
@@ -19,12 +20,10 @@ const ld=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>
 Promise.all([ld(D.clean),ld(D.sick)]).then(a=>{if(a[0]&&a[1])build(a[0],a[1])});
 
 function build(ic,is){
-/* alpha mask of the cutout (so empty cells are skipped) */
 const mc=document.createElement('canvas');mc.width=D.w;mc.height=D.h;const mx=mc.getContext('2d');mx.drawImage(ic,0,0,D.w,D.h);
 const A=mx.getImageData(0,0,D.w,D.h).data,cl=(x,m)=>Math.min(m,Math.max(0,x));
 const al=(u,v)=>A[(cl(Math.round(v*(D.h-1)),D.h-1)*D.w+cl(Math.round(u*(D.w-1)),D.w-1))*4+3];
 
-/* grid of the photo, split into jagged pieces (noisy nearest-seed) */
 const nx=44,ny=Math.round(nx*D.h/D.w),W1=nx+1;
 const seeds=[[.18,.14,1],[.5,.1,1],[.82,.14,1],[.22,.36,1],[.5,.3,1],[.8,.36,1],[.2,.7,1],[.52,.72,1],[.8,.68,1],[.62,.5,2.2],[.12,.03,2.4]];
 const pick=(u,v)=>{let b=0,bd=1e9;const x=u*D.w,y=v*D.h;
@@ -41,7 +40,12 @@ const U={tS:{value:tex(is)},tC:{value:tex(ic)},uClean:{value:0},uBreak:{value:1}
 const mat=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:T.DoubleSide,
  vertexShader:'attribute float aEdge;varying vec2 vUv;varying float vE;void main(){vUv=uv;vE=aEdge;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform sampler2D tS,tC;uniform float uClean,uBreak;varying vec2 vUv;varying float vE;void main(){vec4 c=mix(texture2D(tS,vUv),texture2D(tC,vUv),uClean);if(c.a<.02)discard;'+
- 'if(!gl_FrontFacing){gl_FragColor=vec4(.2,.12,.07,c.a);return;}c.rgb*=1.-.6*vE*uBreak;float l=dot(c.rgb,vec3(.299,.587,.114));c.rgb=mix(c.rgb*vec3(1.,.82,.6),vec3(.45,.8,1.)*(.4+.8*l),uClean);gl_FragColor=c;}'});
+ 'if(!gl_FrontFacing){gl_FragColor=vec4(.2,.12,.07,c.a);return;}'+
+ 'c.rgb*=1.-.6*vE*uBreak;'+
+ 'vec3 warmTooth=c.rgb*vec3(1.,.82,.6);'+
+ 'vec3 cleanBlue=c.rgb*vec3(.84,.95,1.08);'+
+ 'c.rgb=mix(warmTooth,cleanBlue,uClean);'+
+ 'gl_FragColor=c;'});
 
 const CH=[];
 for(let k=0;k<seeds.length;k++){const L=tr.filter(t=>t[0]===k);if(!L.length)continue;
@@ -51,14 +55,12 @@ for(let k=0;k<seeds.length;k++){const L=tr.filter(t=>t[0]===k);if(!L.length)cont
  const gr=new T.Group();gr.add(new T.Mesh(g,mat));G.add(gr);const l=Math.hypot(cx,cy)||1;
  CH.push({k,gr,cx,cy,ph:rnd()*6,o:[cx/l*1.7+(rnd()-.5)*.8,cy/l*1.7+.2+(rnd()-.5)*.8,(rnd()-.4)*2.2],r:[(rnd()-.5)*2.6,(rnd()-.5)*2.6,(rnd()-.5)*1.6]})}
 
-/* decay blob in the cavity (3D, sits on the chunk that holds the cavity) */
 const hc=CH.find(c=>c.k===pick(D.cav[0],D.cav[1]))||CH[0],bg=new T.IcosahedronGeometry(.17,2),bp=bg.attributes.position;
 for(let i=0;i<bp.count;i++){const s=1+.25*Math.sin(bp.getX(i)*40+bp.getY(i)*23)*Math.cos(bp.getZ(i)*31);bp.setXYZ(i,bp.getX(i)*s,bp.getY(i)*s,bp.getZ(i)*s*.5)}
 bg.computeVertexNormals();
 const blob=new T.Mesh(bg,new T.MeshStandardMaterial({color:0x140b07,roughness:.9}));
 blob.position.set(CPw[0]-hc.cx,CPw[1]-hc.cy,.04);hc.gr.add(blob);
 
-/* germs (spiky cocci, rods with flagella) + dark decay flecks */
 const GM=[],Y=new T.Vector3(0,1,0);
 const mk=type=>{const gr=new T.Group(),
  mt=type==2?new T.MeshStandardMaterial({color:0x1e120a,roughness:.95,flatShading:true,transparent:true}):
@@ -73,7 +75,6 @@ const mk=type=>{const gr=new T.Group(),
  GM.push({gr,mt,a:new T.Vector3((rnd()-.5)*1.8,rnd()*1.1-.2,.3+rnd()*.8).normalize(),d:2.2+rnd()*1.8,p0:.5+rnd()*.15,ph:rnd()*6,s:[rnd()*2,rnd()*2,rnd()*2]})};
 for(let i=0;i<8;i++)mk(0);for(let i=0;i<6;i++)mk(1);for(let i=0;i<10;i++)mk(2);
 
-/* sparkle when the tooth is healthy again */
 const sc=document.createElement('canvas');sc.width=sc.height=64;const sx=sc.getContext('2d'),gd=sx.createRadialGradient(32,32,0,32,32,32);
 gd.addColorStop(0,'rgba(255,255,255,1)');gd.addColorStop(.25,'rgba(190,230,255,.6)');gd.addColorStop(1,'rgba(47,180,255,0)');sx.fillStyle=gd;sx.fillRect(0,0,64,64);
 sx.fillStyle='#fff';sx.fillRect(30,2,4,60);sx.fillRect(2,30,60,4);
@@ -81,7 +82,6 @@ const st0=new T.Texture(sc);st0.needsUpdate=true;
 const spark=new T.Sprite(new T.SpriteMaterial({map:st0,transparent:true,depthTest:false,blending:T.AdditiveBlending}));
 spark.position.set(Ww*.3,Hh*.3,.4);spark.visible=false;G.add(spark);
 
-/* show canvas, size, scroll progress */
 cv.style.display='block';if(img)img.style.display='none';
 const rs=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()};
 rs();addEventListener('resize',rs);
@@ -94,7 +94,7 @@ addEventListener('scroll',calc,{passive:true});calc();if(rm)cur=1;
  const e=eio(Math.min(1,p/.55));
  CH.forEach(c=>{c.gr.position.set(c.cx+c.o[0]*(1-e),c.cy+c.o[1]*(1-e)+Math.sin(tm*1.2+c.ph)*.04*(1-e),c.o[2]*(1-e));
   c.gr.rotation.set(c.r[0]*(1-e),c.r[1]*(1-e),c.r[2]*(1-e))});
- U.uClean.value=sm(.5,.95,p);U.uBreak.value=1-e;
+ U.uClean.value=sm(.45,.88,p);U.uBreak.value=1-e;
  const bs=1-sm(.5,.85,p);blob.visible=bs>.01;blob.scale.setScalar(Math.max(bs,.001));
  GM.forEach(g=>{const k=Math.min(1,Math.max(0,(p-g.p0)/.3));g.gr.visible=k>0&&k<1;if(!g.gr.visible)return;
   const o=eo(k);g.gr.position.set(CPw[0]+g.a.x*g.d*o+Math.sin(tm*2+g.ph)*.06,CPw[1]+g.a.y*g.d*o+Math.cos(tm*2.3+g.ph)*.06,CPw[2]+g.a.z*g.d*o);
@@ -102,7 +102,7 @@ addEventListener('scroll',calc,{passive:true});calc();if(rm)cur=1;
  const sp=sm(.93,1,p);spark.visible=sp>.01;spark.scale.setScalar(sp*(.7+.12*Math.sin(tm*4)));spark.material.opacity=sp;
  G.rotation.y=-.4*(1-p);
  R.render(S,C);
- const s=p<.45?0:p<.92?1:2;if(cap&&s!==sti){sti=s;cap.textContent=['Cracked & decayed','Rebuilding\u2026','Healthy again. Restored by Pride Dental Care'][s]}
+ const s=p<.45?0:p<.92?1:2;if(cap&&s!==sti){sti=s;cap.textContent=['Cracked & decayed','Rebuilding…','Healthy again. Restored by Pride Dental Care'][s]}
 })(0);
 }
 })();
